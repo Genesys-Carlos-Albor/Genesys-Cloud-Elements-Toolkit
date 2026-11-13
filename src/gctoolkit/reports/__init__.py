@@ -83,6 +83,7 @@ def load_all() -> dict[str, Report]:
         oauth_clients,
         org_settings,
         permissions,
+        prompts,
         queues,
         roles,
         sites,
