@@ -74,6 +74,7 @@ def load_all() -> dict[str, Report]:
     from . import (  # noqa: F401
         audit_logs,
         authorized_apps,
+        data_actions,
         data_tables,
         divisions,
         flow_exports,

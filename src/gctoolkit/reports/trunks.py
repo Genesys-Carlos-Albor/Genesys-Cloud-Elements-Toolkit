@@ -3,7 +3,7 @@ import re
 
 from ..client import GenesysClient
 from ..export import Sheet
-from ..fields import EMPTY, _blank, iso_date_time, names_by_id
+from ..fields import EMPTY, _blank, iso_date_time, names_by_id, unique_by_id
 from . import Log, ReportResult, register
 
 GENERAL_SHEET = "Trunk Base Settings"
@@ -50,16 +50,6 @@ def _or_empty(value):
 
 
 _date_time = iso_date_time
-
-
-def unique_by_id(items: list[dict]) -> list[dict]:
-    """The trunks API repeats some entries across pages; keep the first of each id."""
-    seen, unique = set(), []
-    for item in items:
-        if item.get("id") and item["id"] not in seen:
-            seen.add(item["id"])
-            unique.append(item)
-    return unique
 
 
 def _trunk_row(trunk: dict) -> dict:

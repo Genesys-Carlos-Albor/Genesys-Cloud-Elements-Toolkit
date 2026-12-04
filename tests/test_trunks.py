@@ -1,3 +1,4 @@
+from gctoolkit import fields
 from gctoolkit.reports import load_all, trunks
 
 from test_core import FakeResponse, make_client
@@ -35,7 +36,7 @@ def test_property_value_prefers_instance_and_masks_secrets():
 
 def test_unique_by_id_keeps_first_in_order():
     items = [{"id": "a", "n": 1}, {"id": "b"}, {"id": "a", "n": 2}, {"id": "c"}]
-    assert trunks.unique_by_id(items) == [{"id": "a", "n": 1}, {"id": "b"}, {"id": "c"}]
+    assert fields.unique_by_id(items) == [{"id": "a", "n": 1}, {"id": "b"}, {"id": "c"}]
 
 
 def test_get_trunks_builds_one_sheet_per_domain():

@@ -2,9 +2,9 @@
 
 Usage: python tools/gc_shim.py <gc command words> [id] [flags]   (GC_SHIM_PROFILE picks the profile)
 
-Command words before `list`/`get` become the API path; an id after the verb goes before the last word
-(`sites numberplans list <id>` -> /sites/<id>/numberplans). -a/--autopaginate returns every entity as an array.
-Credentials and output flags meant for gc.exe are ignored.
+Command words before `list`/`get` become the API path. An id after `get` goes at the end (`actions get <id>` ->
+/actions/<id>); after `list` it goes before the last word (`sites numberplans list <id>` -> /sites/<id>/numberplans). -a/--autopaginate returns every entity as an array.
+Credentials and output flags meant for gc.exe are ignored; any other `--name value` becomes a query parameter.
 """
 
 import json
@@ -27,21 +27,24 @@ def parse(args: list[str]) -> tuple[str, bool, dict]:
             # Unset PowerShell variables are dropped from the command line, leaving the flag without a value.
             i += 1 if i + 1 < len(args) and args[i + 1].startswith("-") else 2
             continue
-        if arg in PASSED:
-            params[PASSED[arg]] = args[i + 1]
+        if arg in PASSED or (arg.startswith("--") and i + 1 < len(args) and not args[i + 1].startswith("-")):
+            params[PASSED.get(arg, arg[2:])] = args[i + 1]
             i += 2
             continue
         if arg in ("-a", "--autopaginate"):
             paginate = True
         elif arg in ("list", "get"):
+            verb = arg
             ids = args[i + 1:i + 2] if i + 1 < len(args) and not args[i + 1].startswith("-") else []
             i += 1 + len(ids)
             continue
         else:
             words.append(arg)
         i += 1
-    if ids:
-        words.insert(len(words) - 1, ids[0]) if len(words) > 1 else words.append(ids[0])
+    if ids and verb == "list" and len(words) > 1:
+        words.insert(len(words) - 1, ids[0])
+    elif ids:
+        words.append(ids[0])
     return "/api/v2/" + "/".join(words), paginate, params
 
 

@@ -89,6 +89,16 @@ def percent(value, default=EMPTY):
     return default if _blank(value) else f"{value:.0%}"
 
 
+def unique_by_id(items: list[dict]) -> list[dict]:
+    """Some list APIs (trunks, data actions) repeat entries across pages; keep the first of each id."""
+    seen, unique = set(), []
+    for item in items:
+        if item.get("id") and item["id"] not in seen:
+            seen.add(item["id"])
+            unique.append(item)
+    return unique
+
+
 def names_by_id(*sources: list[dict]) -> dict:
     """id -> name map; earlier sources win when the same id appears more than once."""
     lookup = {}
